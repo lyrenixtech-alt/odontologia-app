@@ -1,24 +1,33 @@
-﻿namespace AppOdontologia
+﻿using AppOdontologia.Models;
+using AppOdontologia.Services;
+
+namespace AppOdontologia;
+
+public partial class MainPage : ContentPage
 {
-    public partial class MainPage : ContentPage
+    readonly ApiService _api = new();
+
+    public MainPage()
     {
-        int count = 0;
+        InitializeComponent();
+    }
 
-        public MainPage()
+    async void OnBuscarClicked(object? sender, EventArgs e)
+    {
+        lblResultado.Text = "Buscando...";
+        try
         {
-            InitializeComponent();
+            var lista = await _api.RpcAsync<List<Paciente>>(
+                "buscar_pacientes",
+                new { p_texto = txtBuscar.Text ?? "" });
+
+            lblResultado.Text = lista.Count == 0
+                ? "Sin resultados"
+                : string.Join("\n", lista.Select(p => $"{p.Id} - {p.NombreCompleto} ({p.Documento})"));
         }
-
-        private void OnCounterClicked(object? sender, EventArgs e)
+        catch (Exception ex)
         {
-            count++;
-
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
-
-            SemanticScreenReader.Announce(CounterBtn.Text);
+            lblResultado.Text = "Error: " + ex.Message;
         }
     }
 }

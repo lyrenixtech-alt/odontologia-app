@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AppOdontologia.ViewModels"
+             xmlns:m="clr-namespace:AppOdontologia.Models"
+             x:Class="AppOdontologia.Views.TurnoPage"
+             x:Name="Pagina"
+             x:DataType="vm:TurnosViewModels"
+             Title="Registro de turno"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Fondo}">
+
+    <ScrollView>
+        <!--
+            Raiz tiene dos hijos: el panel del logo y el panel del formulario.
+            El código (TurnoPage.xaml.cs, método Adaptar) decide cómo se acomodan:
+              - ventana ancha  -> uno al lado del otro (Windows)
+              - ventana angosta -> uno arriba del otro (celular)
+            Estos valores son los de "angosta", que es el estado inicial.
+        -->
+        <Grid x:Name="Raiz" RowDefinitions="260,Auto">
+
+            <!-- ===== Panel del logo ===== -->
+            <Grid x:Name="PanelLogo" Grid.Row="0" BackgroundColor="#EEF2F5" Padding="24">
+                <Image Source="logo_ceio.png" Aspect="AspectFit" />
+            </Grid>
+
+            <!-- ===== Panel del formulario ===== -->
+            <Grid x:Name="PanelForm" Grid.Row="1" Padding="28,28,28,32">
+                <VerticalStackLayout x:Name="Contenido" Spacing="24" HorizontalOptions="Center">
+
+                    <!-- Solo en Windows (PuedeVolver): vuelve al listado de turnos -->
+                    <Button Text="← Volver a turnos" Command="{Binding VolverCommand}"
+                            IsVisible="{Binding PuedeVolver}"
+                            BackgroundColor="Transparent" TextColor="{StaticResource Primario}"
+                            HorizontalOptions="Start" Padding="0" />
+
+                    <Label x:Name="EtiquetaTitulo" Text="{Binding TituloPantalla}"
+                           Style="{StaticResource Titulo}" FontSize="26" />
+
+                    <!-- Buscador: se oculta al editar (el cliente ya está fijado) -->
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding MostrarBuscador}">
+                        <Label Text="Cliente" Style="{StaticResource Etiqueta}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Entry Text="{Binding Busqueda}" Placeholder="Nombre, apellido o documento" />
+                                <Button Grid.Column="1" Text="✕" Command="{Binding CambiarCommand}"
+                                        IsVisible="{Binding HayBusqueda}"
+                                        BackgroundColor="Transparent" TextColor="{StaticResource Primario}"
+                                        WidthRequest="44" HeightRequest="44" Padding="0" />
+                            </Grid>
+                        </Border>
+                        <ActivityIndicator IsRunning="{Binding Buscando}" IsVisible="{Binding Buscando}"
+                                           Color="{StaticResource Primario}" HeightRequest="20" />
+                        <Label Text="{Binding Ayuda}" Style="{StaticResource Ayuda}" />
+                    </VerticalStackLayout>
+
+                    <!-- Coincidencias -->
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding MostrarLista}"
+                                         BindableLayout.ItemsSource="{Binding Resultados}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="m:Paciente">
+                                <Border Style="{StaticResource Campo}" Padding="16,12">
+                                    <Border.GestureRecognizers>
+                                        <!-- x:DataType="{x:Null}": este binding se resuelve en runtime, no compilado -->
+                                        <TapGestureRecognizer
+                                            x:DataType="{x:Null}"
+                                            Command="{Binding Source={x:Reference Pagina}, Path=BindingContext.SeleccionarCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <Label Text="{Binding NombreCompleto}" FontAttributes="Bold"
+                                               TextColor="{StaticResource Tinta}" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding Documento, StringFormat='Doc. {0}'}"
+                                               TextColor="{StaticResource TextoSuave}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <!-- Cliente seleccionado -->
+                    <Border IsVisible="{Binding MostrarSeleccion}" Padding="20,16"
+                            BackgroundColor="{StaticResource Seleccion}" Stroke="{StaticResource Primario}"
+                            StrokeShape="RoundRectangle 12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <Label Text="{Binding Seleccionado.NombreCompleto}" FontSize="18"
+                                       FontAttributes="Bold" TextColor="{StaticResource Tinta}" />
+                                <Label Text="{Binding Seleccionado.Documento, StringFormat='Documento {0}'}"
+                                       TextColor="{StaticResource Tinta}" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Cambiar" Command="{Binding CambiarCommand}"
+                                    IsVisible="{Binding PuedeCambiarCliente}"
+                                    BackgroundColor="Transparent" TextColor="{StaticResource Primario}"
+                                    BorderColor="{StaticResource Primario}" BorderWidth="1" CornerRadius="10" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Cliente nuevo: aparece cuando la búsqueda no encontró a nadie -->
+                    <Border IsVisible="{Binding MostrarNuevo}" Padding="16,20" BackgroundColor="White"
+                            Stroke="#D5DCE3" StrokeShape="RoundRectangle 14">
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="No encontramos a ese cliente. Completá sus datos para agregarlo a la base."
+                                   FontSize="16" FontAttributes="Bold" TextColor="{StaticResource Tinta}" />
+
+                            <!-- Nombre y apellido: de a dos en ventana ancha, uno abajo del otro en celular (lo decide Adaptar) -->
+                            <Grid x:Name="GrillaNombre" ColumnDefinitions="*" RowDefinitions="Auto,Auto"
+                                  RowSpacing="16" ColumnSpacing="20">
+                                <VerticalStackLayout Grid.Row="0" Spacing="8">
+                                    <Label Text="Nombre" Style="{StaticResource Etiqueta}" />
+                                    <Border Style="{StaticResource Campo}">
+                                        <Entry Text="{Binding Nombre}" Placeholder="María" />
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="1" Spacing="8">
+                                    <Label Text="Apellido" Style="{StaticResource Etiqueta}" />
+                                    <Border Style="{StaticResource Campo}">
+                                        <Entry Text="{Binding Apellido}" Placeholder="González" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Email" Style="{StaticResource Etiqueta}" />
+                                <Border Style="{StaticResource Campo}">
+                                    <Entry Text="{Binding Mail}" Placeholder="nombre@email.com" Keyboard="Email" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <!-- Documento y teléfono: igual que nombre y apellido -->
+                            <Grid x:Name="GrillaDocumento" ColumnDefinitions="*" RowDefinitions="Auto,Auto"
+                                  RowSpacing="16" ColumnSpacing="20">
+                                <VerticalStackLayout Grid.Row="0" Spacing="8">
+                                    <Label Text="Documento" Style="{StaticResource Etiqueta}" />
+                                    <Border Style="{StaticResource Campo}">
+                                        <Entry Text="{Binding Documento}" Placeholder="Número, sin puntos" Keyboard="Numeric" />
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="1" Spacing="8">
+                                    <Label Text="Teléfono" Style="{StaticResource Etiqueta}" />
+                                    <Border Style="{StaticResource Campo}">
+                                        <Entry Text="{Binding Telefono}" Placeholder="221 555 0000" Keyboard="Telephone" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Fecha y hora del turno: siempre de a dos, también en celular -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Fecha" Style="{StaticResource Etiqueta}" />
+                            <DatePicker Date="{Binding Fecha}" Format="dd/MM/yyyy"
+                                        TextColor="{StaticResource Tinta}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="8">
+                            <Label Text="Hora" Style="{StaticResource Etiqueta}" />
+                            <TimePicker Time="{Binding Hora}" Format="HH:mm"
+                                        TextColor="{StaticResource Tinta}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- ConfirmarCommand lo genera CommunityToolkit a partir de ConfirmarAsync -->
+                    <Button Style="{StaticResource BotonPrimario}"
+                            Text="{Binding TextoBoton}"
+                            Command="{Binding ConfirmarCommand}" />
+
+                    <!-- Solo al editar: cancela el turno (pide confirmación) -->
+                    <Button Text="Cancelar turno" Command="{Binding CancelarTurnoCommand}"
+                            IsVisible="{Binding EsEdicion}"
+                            HeightRequest="48" CornerRadius="12"
+                            BackgroundColor="Transparent" TextColor="#B3261E"
+                            BorderColor="#B3261E" BorderWidth="1" />
+
+                </VerticalStackLayout>
+            </Grid>
+
+        </Grid>
+    </ScrollView>
+</ContentPage>

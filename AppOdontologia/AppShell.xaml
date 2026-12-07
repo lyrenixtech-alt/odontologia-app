@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<Shell
-    x:Class="AppOdontologia.AppShell"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:AppOdontologia"
-    Title="AppOdontologia">
+<Shell x:Class="AppOdontologia.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:AppOdontologia.Views"
+       FlyoutBehavior="Disabled"
+       Title="AppOdontologia">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <!-- Los dos están declarados, pero AppShell.xaml.cs deja solo uno según la plataforma -->
+    <ShellContent x:Name="ItemTurnos"
+                  Title="Turnos"
+                  ContentTemplate="{DataTemplate views:ListaTurnosPage}"
+                  Route="turnos" />
 
+    <ShellContent x:Name="ItemRegistro"
+                  Title="Nuevo turno"
+                  ContentTemplate="{DataTemplate views:TurnoPage}"
+                  Route="turno" />
 </Shell>

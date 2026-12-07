@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AppOdontologia.ViewModels"
+             xmlns:m="clr-namespace:AppOdontologia.Models"
+             x:Class="AppOdontologia.Views.ListaTurnosPage"
+             x:Name="Pagina"
+             x:DataType="vm:ListaTurnosViewModel"
+             Title="Turnos"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Fondo}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- ===== Barra superior: logo y "Nuevo turno" ===== -->
+        <Grid Grid.Row="0" BackgroundColor="{StaticResource Tinta}" Padding="32,16" ColumnDefinitions="*,Auto">
+            <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                <Image Source="logo_icono.png" WidthRequest="36" HeightRequest="36" Aspect="AspectFit" />
+                <Label Text="CEIO" FontSize="20" FontAttributes="Bold" CharacterSpacing="5"
+                       TextColor="#F1F3F9" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Button Grid.Column="1" Text="Nuevo turno" Command="{Binding NuevoCommand}"
+                    BackgroundColor="#A9C1D8" TextColor="{StaticResource Tinta}"
+                    FontAttributes="Bold" FontSize="15" CornerRadius="10"
+                    HeightRequest="44" Padding="20,0" />
+        </Grid>
+
+        <!-- ===== Contenido (Adaptar() le pone un ancho máximo de 1180) ===== -->
+        <Grid x:Name="Contenido" Grid.Row="1" HorizontalOptions="Center"
+              RowDefinitions="Auto,*" RowSpacing="28" Padding="32,40,32,56">
+
+            <!-- Título y pestañas -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                <Label Text="Turnos" Style="{StaticResource Titulo}" FontSize="40" VerticalOptions="Center" />
+
+                <HorizontalStackLayout Grid.Column="1" Spacing="10" VerticalOptions="Center">
+
+                    <Border StrokeShape="RoundRectangle 22" StrokeThickness="1" Stroke="#C5CCD6"
+                            BackgroundColor="White" HeightRequest="44" Padding="18,0"
+                            SemanticProperties.Description="proximos">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CambiarFiltroCommand}" CommandParameter="proximos" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding Filtro}" Value="proximos">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primario}" />
+                                <Setter Property="Stroke" Value="{StaticResource Primario}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{Binding Proximos, StringFormat='Próximos   {0}'}" FontAttributes="Bold" VerticalOptions="Center"
+                               TextColor="{StaticResource Tinta}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding Filtro}" Value="proximos">
+                                    <Setter Property="TextColor" Value="White" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Border>
+
+                    <Border StrokeShape="RoundRectangle 22" StrokeThickness="1" Stroke="#C5CCD6"
+                            BackgroundColor="White" HeightRequest="44" Padding="18,0"
+                            SemanticProperties.Description="anteriores">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CambiarFiltroCommand}" CommandParameter="anteriores" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding Filtro}" Value="anteriores">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primario}" />
+                                <Setter Property="Stroke" Value="{StaticResource Primario}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{Binding Anteriores, StringFormat='Anteriores   {0}'}" FontAttributes="Bold" VerticalOptions="Center"
+                               TextColor="{StaticResource Tinta}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding Filtro}" Value="anteriores">
+                                    <Setter Property="TextColor" Value="White" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Border>
+
+                    <Border StrokeShape="RoundRectangle 22" StrokeThickness="1" Stroke="#C5CCD6"
+                            BackgroundColor="White" HeightRequest="44" Padding="18,0"
+                            SemanticProperties.Description="todos">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CambiarFiltroCommand}" CommandParameter="todos" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding Filtro}" Value="todos">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primario}" />
+                                <Setter Property="Stroke" Value="{StaticResource Primario}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{Binding Todos, StringFormat='Todos   {0}'}" FontAttributes="Bold" VerticalOptions="Center"
+                               TextColor="{StaticResource Tinta}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding Filtro}" Value="todos">
+                                    <Setter Property="TextColor" Value="White" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Border>
+
+                </HorizontalStackLayout>
+            </Grid>
+
+            <!-- Tabla -->
+            <Border Grid.Row="1" BackgroundColor="White" Stroke="#D5DCE3" StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14" Padding="0">
+                <Grid RowDefinitions="Auto,*">
+
+                    <!-- Encabezado de columnas. Las mismas medidas que cada fila (ColumnDefinitions). -->
+                    <Grid Grid.Row="0" BackgroundColor="#EDF2F7" Padding="24,0" HeightRequest="48"
+                          ColumnDefinitions="128,72,1.3*,104,128,1.6*,100,44,44" ColumnSpacing="16">
+                        <Label Grid.Column="0" Text="Fecha" FontSize="13" FontAttributes="Bold" TextColor="#3D4554" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="Hora" FontSize="13" FontAttributes="Bold" TextColor="#3D4554" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="Paciente" FontSize="13" FontAttributes="Bold" TextColor="#3D4554" VerticalOptions="Center" />
+                        <Label Grid.Column="3" Text="Documento" FontSize="13" FontAttributes="Bold" TextColor="#3D4554" VerticalOptions="Center" />
+                        <Label Grid.Column="4" Text="Teléfono" FontSize="13" FontAttributes="Bold" TextColor="#3D4554" VerticalOptions="Center" />
+                        <Label Grid.Column="5" Text="Email" FontSize="13" FontAttributes="Bold" TextColor="#3D4554" VerticalOptions="Center" />
+                        <Label Grid.Column="6" Text="Turno" FontSize="13" FontAttributes="Bold" TextColor="#3D4554" VerticalOptions="Center" />
+                    </Grid>
+
+                    <ActivityIndicator Grid.Row="1" IsRunning="{Binding Cargando}" IsVisible="{Binding Cargando}"
+                                       Color="{StaticResource Primario}" HeightRequest="24"
+                                       VerticalOptions="Start" HorizontalOptions="Center" Margin="0,16,0,0"
+                                       ZIndex="1" />
+
+                    <CollectionView Grid.Row="1" ItemsSource="{Binding Turnos}" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Label Text="No hay turnos en esta lista." Style="{StaticResource Ayuda}"
+                                   HorizontalOptions="Center" Margin="0,48" />
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:TurnoLista">
+                                <Grid Padding="24,0" MinimumHeightRequest="56"
+                                      ColumnDefinitions="128,72,1.3*,104,128,1.6*,100,44,44" ColumnSpacing="16">
+
+                                    <Label Grid.Column="0" Text="{Binding FechaTexto}" FontAttributes="Bold" FontSize="15"
+                                           TextColor="{StaticResource Tinta}" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding HoraTexto}" FontSize="15"
+                                           TextColor="{StaticResource Tinta}" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding NombreCompleto}" FontAttributes="Bold" FontSize="15"
+                                           TextColor="{StaticResource Tinta}" VerticalOptions="Center"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Grid.Column="3" Text="{Binding Documento}" FontSize="15"
+                                           TextColor="{StaticResource Tinta}" VerticalOptions="Center" />
+                                    <Label Grid.Column="4" Text="{Binding Telefono}" FontSize="15"
+                                           TextColor="{StaticResource Tinta}" VerticalOptions="Center" />
+                                    <Label Grid.Column="5" Text="{Binding Mail}" FontSize="15"
+                                           TextColor="{StaticResource Tinta}" VerticalOptions="Center"
+                                           LineBreakMode="TailTruncation" />
+
+                                    <!-- Etiqueta Próximo / Anterior: el color de fondo cambia con Proximo -->
+                                    <Border Grid.Column="6" StrokeThickness="0" Padding="12,4"
+                                            HorizontalOptions="Start" VerticalOptions="Center"
+                                            StrokeShape="RoundRectangle 14" BackgroundColor="#E8EAF0">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Proximo}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="#DCE7F1" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Estado}" FontSize="13" FontAttributes="Bold"
+                                               TextColor="{StaticResource Tinta}" />
+                                    </Border>
+
+                                    <!-- Lápiz: abre el formulario con este turno.
+                                         x:DataType="{x:Null}" porque el comando vive en el ViewModel de la página, no en el del turno. -->
+                                    <Button Grid.Column="7" Text="✎" x:DataType="{x:Null}"
+                                            Command="{Binding Source={x:Reference Pagina}, Path=BindingContext.EditarCommand}"
+                                            CommandParameter="{Binding .}"
+                                            WidthRequest="44" HeightRequest="44" Padding="0" CornerRadius="10"
+                                            BackgroundColor="White" TextColor="{StaticResource Primario}"
+                                            BorderColor="#C5CCD6" BorderWidth="1" FontSize="18"
+                                            VerticalOptions="Center"
+                                            SemanticProperties.Description="Editar turno" />
+
+                                    <!-- ✕: cancela el turno (el ViewModel pide confirmación antes) -->
+                                    <Button Grid.Column="8" Text="✕" x:DataType="{x:Null}"
+                                            Command="{Binding Source={x:Reference Pagina}, Path=BindingContext.CancelarCommand}"
+                                            CommandParameter="{Binding .}"
+                                            WidthRequest="44" HeightRequest="44" Padding="0" CornerRadius="10"
+                                            BackgroundColor="White" TextColor="#B3261E"
+                                            BorderColor="#E3B5B1" BorderWidth="1" FontSize="18"
+                                            VerticalOptions="Center"
+                                            SemanticProperties.Description="Cancelar turno" />
+
+                                    <!-- Línea que separa las filas -->
+                                    <BoxView Grid.ColumnSpan="9" HeightRequest="1" Color="#E6EBF0" VerticalOptions="End" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>
